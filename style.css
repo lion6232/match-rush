@@ -71,9 +71,25 @@ body {
   transform: scale(1.05); 
 }
 .gem { position: relative; width: 85%; height: 85%; transition: transform .15s ease-out; display: flex; align-items: center; justify-content: center; }
-.gem svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); }
 .cell.sel .gem { transform: scale(1.15); }
 .gem.flash { transform: scale(1.3); filter: brightness(2) saturate(1.5); }
+
+/* SVG графика (fallback) */
+.gem svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); }
+
+/* --- НОВЫЕ ПРАВИЛА ДЛЯ КАРТИНОК (WebP) --- */
+.gem.img {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5));
+}
+.gem.img.t0 { background-image: url('assets/gems/gem-0.webp'); }
+.gem.img.t1 { background-image: url('assets/gems/gem-1.webp'); }
+.gem.img.t2 { background-image: url('assets/gems/gem-2.webp'); }
+.gem.img.t3 { background-image: url('assets/gems/gem-3.webp'); }
+.gem.img.t4 { background-image: url('assets/gems/gem-4.webp'); }
+.gem.img.t5 { background-image: url('assets/gems/gem-5.webp'); }
 
 /* Overlay */
 #overlay { 
