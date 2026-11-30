@@ -1,13 +1,46 @@
 const tg = (window.Telegram && window.Telegram.WebApp) || { ready() {}, expand() {}, initDataUnsafe: {} };
 tg.ready(); tg.expand();
+
 const SIZE = 8, TYPES = 6, ROUND = 60;
+const WILD = TYPES;
+let USE_IMAGES = true;
+const ASSET_V = '12';
+let imagesReady = false;
+
 const boardEl = document.getElementById('board'), overlayEl = document.getElementById('overlay'), fx = document.getElementById('fx');
-let grid = [], selected = null, busy = false, playing = false, timeUp = false, finished = false;
+let grid = [], spec = [], selected = null, busy = false, playing = false, timeUp = false, finished = false;
 let score = 0, timeLeft = ROUND, timerId = null, flashSet = new Set();
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 let gameState = { coins: 1250, energy: 10, maxEnergy: 10 };
 
-if (tg.initDataUnsafe?.user) document.getElementById('greeting').textContent = 'Привет, ' + tg.initDataUnsafe.user.first_name + '!';
+// Языки
+const TXT = {
+  ru: { play:'Играть', again:'Играть ещё', score:'Очки', time:'Время', over:'Раунд окончен', best:'Рекорд', newBest:'Новый рекорд!', coins:'COINS', rush:'RUSH POINTS', hello:'Привет', noEnergy: 'Нет энергии!' },
+  uk: { play:'Грати', again:'Грати ще', score:'Рахунок', time:'Час', over:'Раунд завершено', best:'Рекорд', newBest:'Новий рекорд!', coins:'COINS', rush:'RUSH POINTS', hello:'Привіт', noEnergy: 'Немає енергії!' },
+  en: { play:'Play', again:'Play again', score:'Score', time:'Time', over:'Round over', best:'Best', newBest:'New best!', coins:'COINS', rush:'RUSH POINTS', hello:'Hello', noEnergy: 'No energy!' }
+};
+let lang = localStorage.getItem('mr_lang') || 'ru';
+const t = k => TXT[lang][k];
+
+function updateTexts() {
+  document.getElementById('lblScore').textContent = t('score');
+  document.getElementById('lblTime').textContent = t('time');
+  if (!playing && !finished) {
+    overlayEl.innerHTML = '<h2>MATCH RUSH</h2><div class="row">' + (tg.initDataUnsafe?.user ? t('hello') + ', ' + tg.initDataUnsafe.user.first_name + '!' : '') + '</div>' +
+      '<button class="btn" onclick="startGame()">' + t('play') + '</button>' +
+      '<div id="langs" style="display:flex; gap:10px; margin-top:10px;">' +
+      ['ru','uk','en'].map(l => '<button class="lang-btn" onclick="setLang(\''+l+'\')">' + l.toUpperCase() + '</button>').join('') +
+      '</div><div class="note">DEMO: награды не сохраняются</div>';
+  } else if (finished) {
+    const earned = Math.floor(score / 20);
+    overlayEl.innerHTML = '<h2>' + t('over') + '</h2><div class="big">' + score + '</div><div class="row">+' + earned + ' 🪙</div><button class="btn" onclick="startGame()">' + t('again') + '</button><div class="note">DEMO</div>';
+  }
+}
+
+function setLang(l) {
+  lang = l; localStorage.setItem('mr_lang', l);
+  updateTexts();
+}
 
 function updateWallet() {
   document.getElementById('coins').textContent = gameState.coins;
@@ -16,7 +49,14 @@ function updateWallet() {
 const idx = (r, c) => r * SIZE + c;
 const randomType = () => Math.floor(Math.random() * TYPES);
 
-function hasMoves() {
+function preloadAssets() {
+  const files = ['gems/gem-0','gems/gem-1','gems/gem-2','gems/gem-3','gems/gem-4','gems/gem-5'];
+  const one = f => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = 'assets/' + f + '.webp?v=' + ASSET_V; });
+  const all = Promise.all(files.map(one)).then(r => r.every(Boolean));
+  return Promise.race([all, new Promise(res => setTimeout(() => res(false), 3000))]);
+}
+
+function hasMoves() { /* ... (без изменений) ... */ 
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
     for (const [dr, dc] of [[0, 1], [1, 0]]) {
       const r2 = r + dr, c2 = c + dc;
@@ -43,7 +83,7 @@ function buildGrid() {
     }
   }
 }
-function createGrid() { do { buildGrid(); } while (!hasMoves()); }
+function createGrid() { spec = Array.from({ length: SIZE }, () => Array(SIZE).fill(null)); do { buildGrid(); } while (!hasMoves()); }
 
 let cellEls = null;
 function buildCells() {
@@ -57,30 +97,48 @@ function buildCells() {
     cellEls.push({ cell, gem, cls: '', html: '', cellCls: 'cell' });
   }
 }
+
 function render() {
   if (!cellEls) buildCells();
+  const useImg = USE_IMAGES && imagesReady;
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
     const e = cellEls[idx(r, c)];
     const isSel = selected && selected.r === r && selected.c === c;
     const cellCls = 'cell' + (isSel ? ' sel' : '');
     if (e.cellCls !== cellCls) { e.cell.className = cellCls; e.cellCls = cellCls; }
+    
     let cls = 'gem', html = '';
     if (grid[r][c] !== null) {
+      const sp = spec[r][c];
+      if (useImg) cls += ' img' + (grid[r][c] < TYPES ? ' t' + grid[r][c] : '');
+      if (sp) cls += ' sp-' + sp;
       if (flashSet.has(idx(r, c))) cls += ' flash';
-      html = '<svg viewBox="0 0 64 64"><use href="#gem' + grid[r][c] + '"/></svg>';
+      
+      if (!useImg) {
+        let inner;
+        if (sp === 'lightning' || sp === 'super') inner = '<use href="#' + sp + '"/>';
+        else {
+          inner = '<use href="#gem' + grid[r][c] + '"/>';
+          if (sp === 'rocketH') inner += '<use href="#rocket"/>';
+          else if (sp === 'rocketV') inner += '<use href="#rocket" transform="rotate(-90 32 32)"/>';
+          else if (sp === 'bomb') inner += '<use href="#bomb"/>';
+        }
+        html = '<svg viewBox="0 0 64 64">' + inner + '</svg>';
+      }
     }
     if (e.html !== html) { e.gem.innerHTML = html; e.html = html; }
     if (e.cls !== cls) { e.gem.className = cls; e.cls = cls; }
   }
 }
-function findRuns() {
+
+function findRuns() { /* ... (без изменений) ... */ 
   const runs = [];
   for (let r = 0; r < SIZE; r++) {
     let c = 0;
     while (c < SIZE) {
       let k = c + 1;
       while (k < SIZE && grid[r][k] === grid[r][c]) k++;
-      if (k - c >= 3 && grid[r][c] !== null) runs.push({ cells: Array.from({length: k-c}, (_, i) => idx(r, c+i)) });
+      if (k - c >= 3 && grid[r][c] !== null) runs.push({ cells: Array.from({length: k-c}, (_, i) => idx(r, c+i)), dir: 'h' });
       c = k;
     }
   }
@@ -89,20 +147,20 @@ function findRuns() {
     while (r < SIZE) {
       let k = r + 1;
       while (k < SIZE && grid[k][c] === grid[r][c]) k++;
-      if (k - r >= 3 && grid[r][c] !== null) runs.push({ cells: Array.from({length: k-r}, (_, i) => idx(r+i, c)) });
+      if (k - r >= 3 && grid[r][c] !== null) runs.push({ cells: Array.from({length: k-r}, (_, i) => idx(r+i, c)), dir: 'v' });
       r = k;
     }
   }
   return runs;
 }
 function swapRaw(r1, c1, r2, c2) { const x = grid[r1][c1]; grid[r1][c1] = grid[r2][c2]; grid[r2][c2] = x; }
-function applyGravity() {
+function applyGravity() { /* ... (без изменений) ... */ 
   for (let c = 0; c < SIZE; c++) {
     let write = SIZE - 1;
     for (let r = SIZE - 1; r >= 0; r--) {
-      if (grid[r][c] !== null) { grid[write][c] = grid[r][c]; write--; }
+      if (grid[r][c] !== null) { grid[write][c] = grid[r][c]; spec[write][c] = spec[r][c]; write--; }
     }
-    for (let r = write; r >= 0; r--) grid[r][c] = randomType();
+    for (let r = write; r >= 0; r--) { grid[r][c] = randomType(); spec[r][c] = null; }
   }
 }
 function mk(cls) { const e = document.createElement('div'); e.className = cls; return e; }
@@ -111,35 +169,59 @@ function life(e, ms) { fx.appendChild(e); setTimeout(() => e.remove(), ms); }
 function burst(r, c) { if (fx.childElementCount > 30) return; const b = mk('burst'); place(b, r, c); life(b, 400); }
 function popup(text, cls) { const p = mk('pop ' + (cls || '')); p.textContent = text; life(p, 800); }
 
-async function resolve() {
+function planSpawns(runs, swapIdx) { /* ... (без изменений) ... */ 
+  const spawn = [], used = new Set(), taken = new Set();
+  const add = (i, kind) => { if (!taken.has(i)) { taken.add(i); spawn.push({ i, kind }); } };
+  const hs = runs.filter(x => x.dir === 'h'), vs = runs.filter(x => x.dir === 'v');
+  hs.forEach(h => vs.forEach(v => {
+    if (used.has(h) || used.has(v)) return;
+    const common = h.cells.find(i => v.cells.includes(i));
+    if (common === undefined) return;
+    used.add(h); used.add(v); add(common, 'bomb');
+  }));
+  runs.forEach(run => {
+    if (used.has(run) || run.cells.length < 4) return;
+    const pick = swapIdx.find(i => run.cells.includes(i));
+    const i = pick !== undefined ? pick : run.cells[Math.floor(run.cells.length / 2)];
+    add(i, run.cells.length >= 5 ? 'lightning' : (run.dir === 'h' ? 'rocketH' : 'rocketV'));
+  });
+  return spawn;
+}
+
+async function resolve(swapIdx) {
   let combo = 0;
   while (true) {
     const runs = findRuns();
     if (!runs.length) break;
     let clear = new Set();
     runs.forEach(run => run.cells.forEach(i => clear.add(i)));
+    let spawn = planSpawns(runs, swapIdx);
     combo++;
     if (combo >= 3) popup('COMBO x' + combo, 'combo');
+    spawn.forEach(s => clear.delete(s.i));
     score += clear.size * 10 * combo;
     flashSet = clear;
     render();
     await sleep(140);
     flashSet = new Set();
-    clear.forEach(i => { const r = Math.floor(i / SIZE), c = i % SIZE; grid[r][c] = null; burst(r, c); });
+    clear.forEach(i => { const r = Math.floor(i / SIZE), c = i % SIZE; grid[r][c] = null; spec[r][c] = null; burst(r, c); });
+    spawn.forEach(s => { const r = Math.floor(s.i / SIZE), c = s.i % SIZE; spec[r][c] = s.kind; if (s.kind === 'lightning' || s.kind === 'super') grid[r][c] = WILD; burst(r, c); });
     document.getElementById('score').textContent = score;
     render();
     await sleep(100);
     applyGravity();
     render();
     await sleep(200);
+    swapIdx = [];
   }
   if (!hasMoves()) { createGrid(); render(); }
 }
-function swapCells(a, b) { swapRaw(a.r, a.c, b.r, b.c); }
+function swapCells(a, b) { swapRaw(a.r, a.c, b.r, b.c); const s = spec[a.r][a.c]; spec[a.r][a.c] = spec[b.r][b.c]; spec[b.r][b.c] = s; }
+
 async function trySwap(a, b) {
   busy = true; swapCells(a, b); selected = null; render(); await sleep(150);
   if (!findRuns().length) { swapCells(a, b); render(); } 
-  else { await resolve(); }
+  else { await resolve([idx(a.r, a.c), idx(b.r, b.c)]); }
   busy = false;
   if (timeUp) finish();
 }
@@ -159,13 +241,10 @@ function updateHud() {
 }
 function tick() {
   timeLeft--; updateHud();
-  if (timeLeft <= 0) {
-    clearInterval(timerId); playing = false; timeUp = true; selected = null;
-    if (!busy) finish();
-  }
+  if (timeLeft <= 0) { clearInterval(timerId); playing = false; timeUp = true; selected = null; if (!busy) finish(); }
 }
 function startGame() {
-  if (gameState.energy < 1) { popup('Нет энергии!', 'combo'); return; }
+  if (gameState.energy < 1) { popup(t('noEnergy'), 'combo'); return; }
   gameState.energy--; updateWallet();
   score = 0; timeLeft = ROUND; timeUp = false; finished = false; playing = true; selected = null;
   createGrid(); updateHud(); render(); overlayEl.className = '';
@@ -175,7 +254,17 @@ function finish() {
   if (finished) return;
   finished = true; playing = false;
   const earned = Math.floor(score / 20); gameState.coins += earned; updateWallet();
-  overlayEl.innerHTML = '<h2>ПОБЕДА!</h2><div class="big">' + score + '</div><div class="row">+' + earned + ' 🪙</div><button class="btn" onclick="startGame()">ЕЩЁ РАЗ</button><div class="note">DEMO</div>';
-  overlayEl.className = 'show';
+  updateTexts(); overlayEl.className = 'show';
 }
+
+// Инициализация
+updateTexts();
 createGrid(); render(); updateHud(); updateWallet();
+
+if (USE_IMAGES) {
+  preloadAssets().then(ok => {
+    imagesReady = ok;
+    if (!ok) USE_IMAGES = false;
+    render();
+  });
+}
