@@ -12,13 +12,13 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 .screen{display:none;flex:1;flex-direction:column;min-height:0}.screen.on{display:flex}
 .pill,.tag,.daily,#score,.nav,.bst>div{background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.10));border:1.5px solid rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 28px rgba(12,4,65,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .pill{display:flex;align-items:center;gap:6px;border-radius:24px;padding:5px 12px;font-weight:800;font-size:17px;min-height:42px;text-shadow:0 1px 3px rgba(15,5,65,.3)}.pill img{height:28px}.top{display:flex;gap:8px;align-items:center;padding:8px 0}.sp{flex:1}.round{width:42px;height:42px;padding:0;justify-content:center;color:#fff;font-size:20px;font-weight:900}
-.btn{position:relative;overflow:hidden;border:0;border-radius:25px;font-weight:900;font-size:26px;color:#fff;padding:14px 20px;text-shadow:0 2px 0 rgba(0,0,0,.25);cursor:pointer;width:100%;line-height:1.1;letter-spacing:.02em;transition:transform .14s ease}.btn:before{content:"";position:absolute;left:8%;right:8%;top:0;height:42%;border-radius:0 0 50% 50%;background:linear-gradient(rgba(255,255,255,.25),transparent);pointer-events:none}.btn:active{transform:translateY(4px) scale(.99)}.green{background:linear-gradient(180deg,#65f5b0,#25d987 54%,#0dbb68);box-shadow:0 7px 0 #087d48,0 12px 25px rgba(8,4,55,.28),inset 0 2px 0 rgba(255,255,255,.4)}.orange{background:linear-gradient(180deg,#ffe783,#ffb62e 58%,#ff9414);box-shadow:0 7px 0 #b65b08}.btn small{display:block;font-size:15px;margin-top:3px}
+.btn{position:relative;overflow:hidden;border:0;border-radius:25px;font-weight:900;font-size:26px;color:#fff;padding:14px 20px;text-shadow:0 2px 0 rgba(0,0,0,.25);cursor:pointer;width:100%;line-height:1.1;letter-spacing:.02em;transition:transform .14s ease}.btn:before{content:"";position:absolute;left:8%;right:8%;top:0;height:42%;border-radius:0 0 50% 50%;background:linear-gradient(rgba(255,255,255,.25),transparent);pointer-events:none}.btn:active{transform:translateY(4px) scale(.99)}.green{border:1px solid rgba(255,255,255,.52);border-radius:28px;background:linear-gradient(180deg,#70f6bd 0%,#36e69a 38%,#13c879 100%);box-shadow:0 6px 0 #078b58,0 12px 25px rgba(8,4,55,.3),inset 0 2px 0 rgba(255,255,255,.58),inset 0 -3px 0 rgba(0,105,65,.16);text-shadow:0 2px 0 rgba(0,100,62,.3);letter-spacing:.035em}.green:after{content:"";position:absolute;top:-55%;left:-45%;width:35%;height:210%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:playShine 4.8s ease-in-out infinite;pointer-events:none}@keyframes playShine{0%,62%{left:-45%}100%{left:130%}}.play-main{display:flex;align-items:center;justify-content:center;gap:10px}.play-main svg{width:23px;height:23px;filter:drop-shadow(0 2px 1px rgba(0,80,50,.3))}.green small{font-size:15px;letter-spacing:.02em}.orange{background:linear-gradient(180deg,#ffe783,#ffb62e 58%,#ff9414);box-shadow:0 7px 0 #b65b08}.btn small{display:block;font-size:15px;margin-top:3px}
 #home{align-items:stretch}#home .top{justify-content:center;gap:10px;padding:9px 0 5px}#home .top .sp{display:none}
 #hero{flex:1 1 auto;position:relative;width:100%;min-height:185px;max-height:46vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(7px,1.5vh,15px);overflow:hidden;background:none;filter:none;animation:none}
 #hero:before{content:"";position:absolute;width:min(78vw,330px);height:min(78vw,330px);border-radius:50%;background:radial-gradient(circle,rgba(112,210,255,.24),rgba(130,93,255,.12) 48%,transparent 72%);filter:blur(7px);pointer-events:none}
 .hero-logo{position:relative;z-index:2;width:100%;display:flex;justify-content:center;align-items:center}.hero-logo img{display:block;width:min(82%,390px);max-height:clamp(76px,15vh,142px);object-fit:contain;filter:drop-shadow(0 7px 8px rgba(12,5,70,.48))}
 .hero-gems{position:relative;z-index:2;width:min(88%,390px);height:clamp(82px,15vh,138px);display:flex;align-items:center;justify-content:center;gap:clamp(0px,1.3vw,9px)}.hero-gem{width:clamp(48px,14vw,78px);height:clamp(48px,14vw,78px);object-fit:contain;filter:drop-shadow(0 7px 6px rgba(10,4,60,.42));animation:gemHover 3.4s ease-in-out infinite}.hero-gem.gem-a{transform:translateY(7px) rotate(-12deg);animation-delay:-.4s}.hero-gem.gem-b{transform:translateY(-8px) rotate(8deg);animation-delay:-1.1s}.hero-gem.gem-c{transform:translateY(5px) rotate(-5deg);animation-delay:-1.8s}.hero-gem.gem-d{transform:translateY(-9px) rotate(10deg);animation-delay:-.8s}.hero-gem.gem-e{width:clamp(55px,16vw,88px);height:clamp(55px,16vw,88px);transform:translateY(-16px);animation-delay:-1.5s}.hero-gem.gem-f{transform:translateY(8px) rotate(8deg);animation-delay:-2.2s}@keyframes gemHover{0%,100%{translate:0 0}50%{translate:0 -7px}}
-.hero-caption{position:relative;z-index:2;font-size:clamp(10px,2.8vw,13px);font-weight:900;letter-spacing:.19em;color:#e7f5ff;text-shadow:0 2px 7px rgba(14,5,75,.8);opacity:.9}.hero-spark{position:absolute;z-index:1;color:#fff5b5;text-shadow:0 0 12px #fff,0 0 22px #6ddcff;animation:sparkBlink 2.8s ease-in-out infinite;pointer-events:none}.hero-spark-a{left:13%;top:20%;font-size:23px}.hero-spark-b{right:13%;top:36%;font-size:30px;animation-delay:-1s}.hero-spark-c{left:23%;bottom:15%;font-size:16px;animation-delay:-1.8s}@keyframes sparkBlink{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}
+.hero-caption{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;max-width:92%;padding:9px 17px;border-radius:999px;border:1px solid rgba(255,255,255,.68);background:linear-gradient(110deg,rgba(18,25,103,.88),rgba(35,72,156,.82));box-shadow:0 5px 18px rgba(8,4,55,.48),inset 0 1px 0 rgba(255,255,255,.35);font-size:clamp(11px,3vw,14px);font-weight:950;letter-spacing:.12em;line-height:1.25;color:#fff;text-align:center;text-shadow:0 2px 3px rgba(4,7,48,.95),0 0 10px rgba(93,207,255,.45);opacity:1;white-space:normal}.hero-spark{position:absolute;z-index:1;color:#fff5b5;text-shadow:0 0 12px #fff,0 0 22px #6ddcff;animation:sparkBlink 2.8s ease-in-out infinite;pointer-events:none}.hero-spark-a{left:13%;top:20%;font-size:23px}.hero-spark-b{right:13%;top:36%;font-size:30px;animation-delay:-1s}.hero-spark-c{left:23%;bottom:15%;font-size:16px;animation-delay:-1.8s}@keyframes sparkBlink{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}
 .tag{align-self:center;border-radius:22px;padding:6px 16px;font-weight:700;margin:3px 0 12px;text-shadow:0 2px 5px rgba(20,8,80,.3)}#home>#play{flex:none;min-height:76px}
 .daily{width:100%;border-radius:24px;padding:12px;margin:13px 0 7px}.daily b{font-size:15px;text-shadow:0 1px 3px rgba(20,8,80,.25)}.daily span{float:right;color:#ffe27a;font-weight:700;font-size:14px}.days{display:flex;gap:6px;margin-top:8px;clear:both}.days div{flex:1;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(17,9,78,.28);border:1px solid rgba(255,255,255,.13);border-radius:15px;padding:6px 0;text-align:center;font-size:12px;font-weight:800}.days img{height:26px;display:block;margin:0 auto 2px}.days .done{background:linear-gradient(145deg,#3be9a0,#0cae68)}.days .cur{background:linear-gradient(145deg,#ffe783,#ffb52c);color:#623b00;outline:2px solid #fff;box-shadow:0 0 0 4px rgba(255,216,92,.2);transform:translateY(-3px)}
 #hud{display:flex;gap:10px;align-items:center}#score{flex:1;border-radius:22px;padding:9px 15px}#score small{opacity:.85;font-weight:600;font-size:13px}#score div{font-size:clamp(32px,8vw,40px);font-weight:900;line-height:1;text-shadow:0 2px 8px rgba(20,8,90,.22)}#ring{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;background:conic-gradient(#ffe27a var(--p,100%),rgba(255,255,255,.25) 0);filter:drop-shadow(0 4px 10px rgba(12,5,70,.3))}#ring i{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#5744d8,#33229c);display:grid;place-items:center;font-style:normal}
@@ -31,6 +31,23 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 @media(max-height:760px){#hero{min-height:125px;max-height:34vh;gap:5px}.hero-logo img{max-height:76px}.hero-gems{height:68px}.hero-gem{width:48px;height:48px}.hero-gem.gem-e{width:56px;height:56px}.hero-caption{font-size:9px}.daily{margin:6px 0 4px;padding:8px}.days div{min-height:54px}#boosts{padding:4px 0 7px}.bst>div{width:66px;height:66px}.bst img{height:45px}.nav{margin:4px 0 6px}}
 @media(max-width:380px){#home .top{gap:7px}.home .pill{font-size:15px}.hero-gems{width:96%;gap:0}.hero-gem{width:13vw;height:13vw}.hero-gem.gem-e{width:15vw;height:15vw}.bst{width:78px}.bst>div{width:70px;height:70px}.bst img{height:49px}.daily{padding:9px}.days{gap:4px}.days div{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.hero-gem,.hero-spark{animation:none!important}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+.invite-mini{float:right;display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 9px;background:linear-gradient(145deg,rgba(255,224,112,.35),rgba(255,255,255,.13));color:#fff;font:800 12px system-ui;box-shadow:inset 0 1px 0 rgba(255,255,255,.3);text-shadow:0 1px 3px rgba(10,5,60,.6)}
+.invite-mini:active{transform:scale(.96)}
+#refModal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,5,53,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#refModal.on{display:flex}
+.ref-card{width:100%;max-width:390px;border:2px solid rgba(255,255,255,.55);border-radius:28px;padding:22px 18px;text-align:center;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.27),transparent 45%),linear-gradient(150deg,#7774f5,#5145cb 58%,#35258f);box-shadow:0 22px 55px rgba(4,2,38,.55)}
+.ref-emblem{font-size:54px;line-height:1.15;filter:drop-shadow(0 5px 5px rgba(0,0,0,.24))}
+.ref-card h2{font-size:25px;margin:7px 0 5px;text-shadow:0 2px 0 rgba(37,22,110,.45)}
+.ref-card p{font-size:14px;line-height:1.45;margin:8px 0 14px;color:#f1f1ff}
+.ref-reward{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;margin:3px 0 13px;border-radius:18px;background:rgba(20,10,80,.27);border:1px solid rgba(255,255,255,.24);font-weight:900}
+.ref-reward img{width:25px;height:25px;object-fit:contain}
+.ref-code{padding:10px 12px;border-radius:13px;background:rgba(16,8,75,.38);border:1px dashed rgba(255,255,255,.55);font-size:18px;font-weight:900;letter-spacing:.1em;word-break:break-all}
+.ref-note{font-size:11px!important;opacity:.82;margin:11px 2px 2px!important}
+.ref-actions{display:flex;gap:9px;margin-top:13px}
+.ref-actions .btn{font-size:16px;padding:13px 10px;flex:1}
+.ref-close{margin-top:12px;font-weight:800;opacity:.9;padding:8px}
+@media(max-height:700px){.hero-caption{padding:7px 12px;font-size:10px}.ref-card{padding:16px}.ref-emblem{font-size:42px}.ref-card h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -38,14 +55,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 <section id="home" class="screen on">
  <div class="top"><div class="pill"><img data-i="coin"><span id="coins">0</span></div><div class="pill"><img data-i="lightning"><div><span id="en">0/10</span><small id="entm"></small></div></div><div class="sp"></div></div>
  <div id="hero" aria-label="Match Rush — волшебные кристаллы"><div class="hero-spark hero-spark-a">✦</div><div class="hero-spark hero-spark-b">✧</div><div class="hero-spark hero-spark-c">✦</div><div class="hero-logo"><img src="assets/match-rush/ui/logo.png" alt="Match Rush"></div><div class="hero-gems" aria-hidden="true"><img class="hero-gem gem-a" src="assets/match-rush/gems/gem-sapphire.png" alt=""><img class="hero-gem gem-b" src="assets/match-rush/gems/gem-ruby.png" alt=""><img class="hero-gem gem-c" src="assets/match-rush/gems/gem-emerald.png" alt=""><img class="hero-gem gem-d" src="assets/match-rush/gems/gem-amethyst.png" alt=""><img class="hero-gem gem-e" src="assets/match-rush/gems/gem-star.png" alt=""><img class="hero-gem gem-f" src="assets/match-rush/gems/gem-topaz.png" alt=""></div><div class="hero-caption">СОБИРАЙ · СОЧЕТАЙ · ПОБЕЖДАЙ</div></div>
- <div class="tag" id="lvtag"></div><button class="btn green" id="play">ИГРАТЬ<small>−1 ⚡</small></button><div class="daily"><b>Ежедневная награда</b><span id="dd"></span><div class="days" id="days"></div></div>
+ <div class="tag" id="lvtag"></div><button class="btn green" id="play"><span class="play-main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8c0-1.1 1.2-1.8 2.2-1.2l11 6.4c1 .6 1 2 0 2.6l-11 6.4C8.2 19.6 7 18.9 7 17.8z" fill="currentColor"/></svg>ИГРАТЬ</span><small>−1 ⚡</small></button><div class="daily"><b>Ежедневная награда</b><button class="invite-mini" id="inviteBtn" type="button">🎁 ДРУЗЬЯ</button><span id="dd"></span><div class="days" id="days"></div></div>
 </section>
 <section id="game" class="screen">
  <div class="top"><div class="pill round" id="back">‹</div><b style="font-size:20px;flex:1;text-align:center" id="lvl"></b><div class="pill"><img data-i="lightning"><span id="en2"></span></div></div>
  <div id="hud"><div id="score"><small>Очки</small><div id="sc">0</div></div><div id="ring"><i id="tm">60</i></div></div><div id="bar"><div id="fill"></div></div><div class="cap"><span id="goal"></span><span>Каскады дают бонус</span></div><div id="board"><div id="float"></div></div>
  <div id="boosts"><div class="bst" data-b="rocket"><div><img data-i="rocket"><b id="nr">0</b></div>Ракета</div><div class="bst" data-b="bomb"><div><img data-i="bomb"><b id="nb">0</b></div>Бомба</div><div class="bst" data-b="ad"><div><img data-i="lightning"><b style="background:#19c36a">+</b></div>За рекламу</div></div>
 </section><div class="nav" id="nav"></div></div>
-<div id="modal"><div class="card"><h1 id="rt"></h1><div class="stars" id="rs"></div><div style="opacity:.9;font-weight:700">Ваш счёт</div><div class="big" id="rsc"></div><div id="rrec" style="font-weight:800;margin-top:4px"></div><div class="rw" id="rrw"></div><button class="btn orange" id="rnext">ДАЛЕЕ</button><div class="link" id="ragain"></div></div></div>
+<div id="modal"><div class="card"><h1 id="rt"></h1><div class="stars" id="rs"></div><div style="opacity:.9;font-weight:700">Ваш счёт</div><div class="big" id="rsc"></div><div id="rrec" style="font-weight:800;margin-top:4px"></div><div class="rw" id="rrw"></div><button class="btn orange" id="rnext">ДАЛЕЕ</button><div class="link" id="ragain"></div></div></div>\n<div id="refModal"><div class="ref-card"><div class="ref-emblem">🎁💎</div><h2>Приглашай друзей!</h2><p>Поделись своей ссылкой Match Rush. Друзья смогут открыть игру по твоему приглашению.</p><div class="ref-reward"><img src="assets/match-rush/currency/coin.png" alt="">Бонус за приглашение: 100 монет*</div><div class="ref-code" id="refCode">—</div><div class="ref-actions"><button class="btn green" id="refShare">ПРИГЛАСИТЬ</button><button class="btn orange" id="refCopy">КОПИРОВАТЬ</button></div><p class="ref-note">*Автоматическое начисление наград и подтверждение приглашённых друзей требуют серверной проверки. Сейчас доступны персональная ссылка и её отправка.</p><div class="ref-close" id="refClose">ЗАКРЫТЬ ✕</div></div></div>
 <script>
 const IMG={"gem-topaz":"assets/match-rush/gems/gem-topaz.png","gem-ruby":"assets/match-rush/gems/gem-ruby.png","gem-star":"assets/match-rush/gems/gem-star.png","gem-sapphire":"assets/match-rush/gems/gem-sapphire.png","gem-amethyst":"assets/match-rush/gems/gem-amethyst.png","gem-emerald":"assets/match-rush/gems/gem-emerald.png","bomb":"assets/match-rush/boosters/bomb.png","rocket":"assets/match-rush/boosters/rocket.png","lightning":"assets/match-rush/boosters/lightning.png","coin":"assets/match-rush/currency/coin.png","logo":"assets/match-rush/ui/logo.png","chest":"assets/match-rush/rewards/chest.png"};
 document.querySelectorAll('[data-i]').forEach(e=>{e.src=IMG[e.dataset.i]||"";e.onerror=()=>{e.style.visibility="hidden"}});
@@ -77,6 +94,72 @@ let down=null;board.addEventListener('pointerdown',e=>{if(busy||over)return;cons
 document.querySelectorAll('.bst').forEach(b=>b.onclick=()=>{if(busy||over)return;const k=b.dataset.b;if(k==='ad'){S.en=Math.min(MAXE,S.en+1);save();upd();$('en2').textContent=S.en;say('+1 ⚡ (ДЕМО)');return}if(!S[k]){say('Нет бустера');return}mode=mode===k?null:k;document.querySelectorAll('.bst').forEach(x=>x.classList.toggle('act',x.dataset.b===mode&&!!mode))});
 $('back').onclick=()=>{clearInterval(timer);over=true;goHome()};function goHome(){$('game').classList.remove('on');$('home').classList.add('on');$('nav').style.display='flex';$('modal').classList.remove('on');ui()}
 function finish(){if(over)return;over=true;clearInterval(timer);const win=sc>=goal,stars=[.5,1,1.5].filter(f=>sc>=goal*f).length,rec=sc>S.best,coins=win?120+stars*20:Math.floor(sc/40);if(rec)S.best=sc;S.coins+=coins;if(win){S.en=Math.min(MAXE,S.en+1);S.bomb++;S.lvl++}save();$('rt').textContent=win?'Победа!':'Время вышло';$('rs').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);$('rsc').textContent=sc.toLocaleString('ru');$('rrec').textContent=rec?'Новый рекорд!':'Цель: '+goal.toLocaleString('ru');$('rrw').innerHTML=`<div><img src="${IMG.coin}">+${coins}<br><small>монет</small></div>`+(win?`<div><img src="${IMG.lightning}">+1<br><small>энергия</small></div><div><img src="${IMG.bomb}">×1<br><small>бомба</small></div>`:'');$('ragain').textContent='Сыграть ещё · −1 энергия';$('modal').classList.add('on');try{if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred(win?'success':'error')}catch(e){}}
+
+// Referral links: client-side invitation and attribution capture.
+function referralCode(){
+  try{
+    const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+    if(user&&user.id)return 'MR'+String(user.id);
+  }catch(e){}
+  let code='';
+  try{code=localStorage.getItem('mr_ref_code')||''}catch(e){}
+  if(!code){
+    code='MR'+Math.random().toString(36).slice(2,8).toUpperCase();
+    try{localStorage.setItem('mr_ref_code',code)}catch(e){}
+  }
+  return code;
+}
+function referralUrl(){
+  try{
+    const u=new URL(location.href);
+    u.searchParams.delete('ref');
+    u.searchParams.set('ref',referralCode());
+    u.hash='';
+    return u.toString();
+  }catch(e){return location.href+(location.search?'&':'?')+'ref='+encodeURIComponent(referralCode())}
+}
+function captureReferral(){
+  try{
+    const u=new URL(location.href);
+    const incoming=u.searchParams.get('ref')||(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
+    if(incoming&&incoming!==referralCode()&&!localStorage.getItem('mr_invited_by')){
+      localStorage.setItem('mr_invited_by',incoming);
+    }
+  }catch(e){}
+}
+function openReferral(){
+  $('refCode').textContent=referralCode();
+  $('refModal').classList.add('on');
+  hap('light');
+}
+async function copyReferral(){
+  const link=referralUrl();
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(link);
+    else{
+      const t=document.createElement('textarea');t.value=link;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
+      if(!document.execCommand('copy'))throw new Error('copy failed');t.remove();
+    }
+    $('refCopy').textContent='СКОПИРОВАНО ✓';
+    setTimeout(()=>$('refCopy').textContent='КОПИРОВАТЬ',1800);
+    hap('medium');
+  }catch(e){$('refCode').textContent=link}
+}
+async function shareReferral(){
+  const link=referralUrl(),message='Присоединяйся ко мне в Match Rush! Собирай кристаллы и проходи уровни 💎';
+  try{
+    if(navigator.share){await navigator.share({title:'Match Rush',text:message,url:link});}
+    else if(tg&&tg.openTelegramLink){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(message));}
+    else await copyReferral();
+  }catch(e){if(e&&e.name!=='AbortError')await copyReferral()}
+}
+captureReferral();
+$('inviteBtn').onclick=openReferral;
+$('refClose').onclick=()=>$('refModal').classList.remove('on');
+$('refModal').addEventListener('click',e=>{if(e.target===$('refModal'))$('refModal').classList.remove('on')});
+$('refCopy').onclick=copyReferral;
+$('refShare').onclick=shareReferral;
+
 $('rnext').onclick=goHome;$('ragain').onclick=()=>{goHome();startGame()};$('play').onclick=startGame;ui();
 </script>
 </body>
