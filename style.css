@@ -77,7 +77,7 @@ body {
 
 /* Overlay */
 #overlay { 
-  position: absolute; inset: 0; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; 
+  position: absolute; inset: 0; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; 
   padding: 20px; text-align: center; 
   background: rgba(16, 10, 56, 0.95); backdrop-filter: blur(10px); 
   opacity: 0; visibility: hidden; transition: opacity .3s; 
@@ -101,7 +101,15 @@ body {
   transition: transform 0.1s, box-shadow 0.1s; 
 }
 .btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #b05e00, 0 5px 10px rgba(0,0,0,0.4); }
-.note { margin-top: 10px; font-size: 12px; opacity: 0.6; font-weight: 700; }
+.note { margin-top: 5px; font-size: 12px; opacity: 0.6; font-weight: 700; }
+
+/* Langs */
+.lang-btn {
+  padding: 6px 16px; font: 700 14px 'Nunito', sans-serif; color: #fff; cursor: pointer;
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 12px;
+  transition: background 0.2s;
+}
+.lang-btn:active { background: rgba(255,255,255,0.3); }
 
 /* FX */
 #fx { position: absolute; inset: var(--pad); pointer-events: none; overflow: hidden; border-radius: 20px; }
