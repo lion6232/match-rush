@@ -5,12 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>MATCH RUSH</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <h1>MATCH RUSH</h1>
-  <div id="board"></div>
-  <p id="hint">DEMO: этап 2, только обмен кристаллов</p>
-  <script src="game.js"></script>
+  <div id="hud">
+    <div class="stat"><span id="lblScore"></span><b id="score">0</b></div>
+    <div class="stat"><span id="lblTime"></span><b id="time">60</b></div>
+  </div>
+  <div id="bar"><div id="barFill"></div></div>
+  <div id="boardWrap">
+    <div id="board"></div>
+    <div id="overlay"></div>
+  </div>
+  <p id="hint"></p>
+  <script src="game.js?v=4"></script>
 </body>
 </html>
