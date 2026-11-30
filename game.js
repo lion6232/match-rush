@@ -4,6 +4,9 @@ tg.expand();
 if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
 const SIZE = 8, TYPES = 6, ROUND = 60;
+const WILD = TYPES;
+const fx = document.getElementById('fx');
+let flashSet = new Set();
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 
 // ---------- Языки ----------
@@ -63,8 +66,8 @@ function buildGrid() {
 }
 
 function createGrid() {
-  do { buildGrid(); } while (!hasMoves());
   spec = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+  do { buildGrid(); } while (!hasMoves());
 }
 
 function render() {
@@ -77,8 +80,19 @@ function render() {
       const gem = document.createElement('div');
       let cls = 'gem';
       if (grid[r][c] !== null) {
-        if (spec[r][c]) cls += ' sp-' + spec[r][c];
-        gem.innerHTML = '<svg viewBox="0 0 64 64"><use href="#gem' + grid[r][c] + '"/></svg>';
+        const sp = spec[r][c];
+        if (sp) cls += ' sp-' + sp;
+        if (flashSet.has(idx(r, c))) cls += ' flash';
+        let inner;
+        if (sp === 'lightning' || sp === 'super') {
+          inner = '<use href="#' + sp + '"/>';
+        } else {
+          inner = '<use href="#gem' + grid[r][c] + '"/>';
+          if (sp === 'rocketH') inner += '<use href="#rocket"/>';
+          else if (sp === 'rocketV') inner += '<use href="#rocket" transform="rotate(-90 32 32)"/>';
+          else if (sp === 'bomb') inner += '<use href="#bomb"/>';
+        }
+        gem.innerHTML = '<svg viewBox="0 0 64 64">' + inner + '</svg>';
       }
       gem.className = cls;
       cell.appendChild(gem);
@@ -96,7 +110,10 @@ function findRuns() {
     while (c < SIZE) {
       let k = c + 1;
       while (k < SIZE && grid[r][k] === grid[r][c]) k++;
-      if (k - c >= 3) { const run = []; for (let i = c; i < k; i++) run.push(idx(r, i)); runs.push(run); }
+      if (k - c >= 3 && grid[r][c] !== null && grid[r][c] < TYPES) {
+        const cells = []; for (let i = c; i < k; i++) cells.push(idx(r, i));
+        runs.push({ cells, dir: 'h' });
+      }
       c = k;
     }
   }
@@ -105,7 +122,10 @@ function findRuns() {
     while (r < SIZE) {
       let k = r + 1;
       while (k < SIZE && grid[k][c] === grid[r][c]) k++;
-      if (k - r >= 3) { const run = []; for (let i = r; i < k; i++) run.push(idx(i, c)); runs.push(run); }
+      if (k - r >= 3 && grid[r][c] !== null && grid[r][c] < TYPES) {
+        const cells = []; for (let i = r; i < k; i++) cells.push(idx(i, c));
+        runs.push({ cells, dir: 'v' });
+      }
       r = k;
     }
   }
@@ -119,9 +139,11 @@ function swapRaw(r1, c1, r2, c2) {
 function hasMoves() {
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
+      if (spec[r][c] === 'lightning' || spec[r][c] === 'super') return true;
       for (const [dr, dc] of [[0, 1], [1, 0]]) {
         const r2 = r + dr, c2 = c + dc;
         if (r2 >= SIZE || c2 >= SIZE) continue;
+        if (spec[r][c] && spec[r2][c2]) return true;
         swapRaw(r, c, r2, c2);
         const ok = findRuns().length > 0;
         swapRaw(r, c, r2, c2);
@@ -146,48 +168,183 @@ function applyGravity() {
   }
 }
 
-async function resolve(swapIdx) {
+// ---------- Эффекты ----------
+function mk(cls) { const e = document.createElement('div'); e.className = cls; return e; }
+function place(e, r, c) { e.style.left = ((c + 0.5) / SIZE * 100) + '%'; e.style.top = ((r + 0.5) / SIZE * 100) + '%'; }
+function life(e, ms) { fx.appendChild(e); setTimeout(() => e.remove(), ms); }
+function burst(r, c) {
+  if (fx.childElementCount > 50) return;
+  const b = mk('burst'); place(b, r, c); life(b, 520);
+  for (let k = 0; k < 6; k++) {
+    const s = mk('spark'); place(s, r, c);
+    const a = Math.random() * 6.28, d = 20 + Math.random() * 26;
+    s.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
+    s.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
+    life(s, 520);
+  }
+}
+function beam(kind, n) {
+  if (fx.childElementCount > 50) return;
+  const b = mk('beam ' + kind);
+  if (kind === 'h') b.style.top = ((n + 0.5) / SIZE * 100) + '%'; else b.style.left = ((n + 0.5) / SIZE * 100) + '%';
+  life(b, 520);
+}
+function popup(text, cls) { const p = mk('pop ' + (cls || '')); p.textContent = text; life(p, 950); }
+
+// ---------- Усилители ----------
+const NAMES = { rocketH: 'ROCKET!', rocketV: 'ROCKET!', bomb: 'BOMB!', lightning: 'LIGHTNING!', super: 'SUPER BOMB!' };
+const POINTS = { rocketH: 50, rocketV: 50, bomb: 80, lightning: 100, super: 200 };
+const isRocket = s => s === 'rocketH' || s === 'rocketV';
+
+function area(r, c, rad) {
+  const out = [];
+  for (let rr = Math.max(0, r - rad); rr <= Math.min(SIZE - 1, r + rad); rr++)
+    for (let cc = Math.max(0, c - rad); cc <= Math.min(SIZE - 1, c + rad); cc++) out.push(idx(rr, cc));
+  return out;
+}
+const rowCells = r => Array.from({ length: SIZE }, (_, k) => idx(r, k));
+const colCells = c => Array.from({ length: SIZE }, (_, k) => idx(k, c));
+const allCells = () => Array.from({ length: SIZE * SIZE }, (_, i) => i);
+function colorCells(ty) {
+  const out = [];
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] === ty) out.push(idx(r, c));
+  return out;
+}
+function mostCommonColor() {
+  const n = Array(TYPES).fill(0);
+  grid.forEach(row => row.forEach(v => { if (v !== null && v < TYPES) n[v]++; }));
+  return n.indexOf(Math.max(...n));
+}
+
+// Раскрывает цепочку: каждый усилитель срабатывает не более одного раза за шаг
+function expand(clear, skip, spawnSet, hint) {
+  const done = new Set(skip || []);
+  const queue = [...clear];
+  let bonus = 0;
+  while (queue.length) {
+    const i = queue.pop();
+    if (done.has(i) || spawnSet.has(i)) continue;
+    const r = Math.floor(i / SIZE), c = i % SIZE, s = spec[r][c];
+    if (!s) continue;
+    done.add(i);
+    let add = [];
+    if (s === 'rocketH') { add = rowCells(r); beam('h', r); }
+    else if (s === 'rocketV') { add = colCells(c); beam('v', c); }
+    else if (s === 'bomb') { add = area(r, c, 1); }
+    else if (s === 'lightning') { add = colorCells(hint !== undefined ? hint : mostCommonColor()); add.forEach(j => burst(Math.floor(j / SIZE), j % SIZE)); }
+    else if (s === 'super') { add = rowCells(r).concat(colCells(c), area(r, c, 2)); beam('h', r); beam('v', c); }
+    bonus += POINTS[s];
+    burst(r, c);
+    add.forEach(j => { if (!clear.has(j)) { clear.add(j); queue.push(j); } });
+  }
+  return bonus;
+}
+
+function planSpawns(runs, swapIdx) {
+  const spawn = [], used = new Set(), taken = new Set();
+  const add = (i, kind) => { if (!taken.has(i)) { taken.add(i); spawn.push({ i, kind }); } };
+  const hs = runs.filter(x => x.dir === 'h'), vs = runs.filter(x => x.dir === 'v');
+  hs.forEach(h => vs.forEach(v => {
+    if (used.has(h) || used.has(v)) return;
+    const common = h.cells.find(i => v.cells.includes(i));
+    if (common === undefined) return;
+    used.add(h); used.add(v);
+    add(common, 'bomb');
+  }));
+  runs.forEach(run => {
+    if (used.has(run) || run.cells.length < 4) return;
+    const pick = swapIdx.find(i => run.cells.includes(i));
+    const i = pick !== undefined ? pick : run.cells[Math.floor(run.cells.length / 2)];
+    add(i, run.cells.length >= 5 ? 'lightning' : (run.dir === 'h' ? 'rocketH' : 'rocketV'));
+  });
+  return spawn;
+}
+
+// Комбинации усилителей при обмене
+function buildCombo(a, b) {
+  const ia = idx(a.r, a.c), ib = idx(b.r, b.c);
+  const A = spec[a.r][a.c], B = spec[b.r][b.c];
+  if (!(A && B)) {
+    // один усилитель: молния или супербомба
+    if (A === 'lightning' || B === 'lightning') {
+      const lc = A === 'lightning' ? a : b, oc = A === 'lightning' ? b : a;
+      return { clear: [idx(lc.r, lc.c)], hint: grid[oc.r][oc.c], label: 'LIGHTNING!' };
+    }
+    if (A === 'super' || B === 'super') {
+      const sc = A === 'super' ? a : b;
+      return { clear: [idx(sc.r, sc.c)] };
+    }
+    return null;
+  }
+  const skip = [ia, ib];
+  if (A === 'super' || B === 'super') return { clear: allCells(), skip, label: 'SUPER BOMB!', bonus: 300 };
+  if (A === 'lightning' && B === 'lightning') return { clear: allCells(), skip, label: 'MEGA LIGHTNING!', bonus: 300 };
+  if (A === 'lightning' || B === 'lightning') {
+    const lc = A === 'lightning' ? a : b, oc = A === 'lightning' ? b : a;
+    const os = spec[oc.r][oc.c], ty = grid[oc.r][oc.c];
+    const cells = colorCells(ty);
+    cells.forEach(i => {
+      const r = Math.floor(i / SIZE), c = i % SIZE;
+      spec[r][c] = isRocket(os) ? (Math.random() < 0.5 ? 'rocketH' : 'rocketV') : 'bomb';
+    });
+    return { clear: cells.concat(idx(lc.r, lc.c)), skip: [idx(lc.r, lc.c)], convert: true, bonus: 150,
+             label: isRocket(os) ? 'ROCKET STORM!' : 'MEGA BOMB!' };
+  }
+  if (isRocket(A) && isRocket(B)) {
+    return { clear: rowCells(a.r).concat(rowCells(b.r), colCells(a.c), colCells(b.c)), skip, label: 'ROCKET COMBO!', bonus: 120 };
+  }
+  if (A === 'bomb' && B === 'bomb') {
+    return { clear: area(b.r, b.c, 2), skip, spawn: [{ i: ib, kind: 'super' }], label: 'BIG BOOM!', bonus: 160 };
+  }
+  // ракета + бомба
+  const cells = [];
+  for (let k = -1; k <= 1; k++) {
+    if (b.r + k >= 0 && b.r + k < SIZE) rowCells(b.r + k).forEach(i => cells.push(i));
+    if (b.c + k >= 0 && b.c + k < SIZE) colCells(b.c + k).forEach(i => cells.push(i));
+  }
+  return { clear: cells, skip, label: 'CROSS BLAST!', bonus: 140 };
+}
+
+async function resolve(swapIdx, forced) {
   let combo = 0;
   while (true) {
-    const runs = findRuns();
-    if (!runs.length) break;
-    combo++;
-    const clear = new Set();
-    const spawn = [];
-    runs.forEach(run => {
-      run.forEach(i => clear.add(i));
-      if (run.length >= 4) {
-        const pick = swapIdx.find(i => run.includes(i));
-        spawn.push({ i: pick !== undefined ? pick : run[Math.floor(run.length / 2)],
-                     kind: run.length >= 5 ? 'bomb' : 'line' });
-      }
-    });
-    // цепная активация спецэлементов
-    const queue = [...clear];
-    while (queue.length) {
-      const i = queue.pop();
-      const r = Math.floor(i / SIZE), c = i % SIZE;
-      const s = spec[r][c];
-      if (!s) continue;
-      const add = [];
-      if (s === 'line') {
-        for (let k = 0; k < SIZE; k++) { add.push(idx(r, k), idx(k, c)); }
-      } else {
-        const ty = grid[r][c];
-        for (let rr = 0; rr < SIZE; rr++) for (let cc = 0; cc < SIZE; cc++) if (grid[rr][cc] === ty) add.push(idx(rr, cc));
-      }
-      add.forEach(j => { if (!clear.has(j)) { clear.add(j); queue.push(j); } });
+    let clear, spawn = [], skip = [], bonus = 0, hint;
+    if (forced) {
+      clear = new Set(forced.clear); spawn = forced.spawn || []; skip = forced.skip || [];
+      hint = forced.hint; bonus = forced.bonus || 0;
+      if (forced.label) popup(forced.label, 'big');
+      forced = null;
+    } else {
+      const runs = findRuns();
+      if (!runs.length) break;
+      clear = new Set();
+      runs.forEach(run => run.cells.forEach(i => clear.add(i)));
+      spawn = planSpawns(runs, swapIdx);
+      if (spawn.length) popup(NAMES[spawn[0].kind], 'big');
     }
+    combo++;
+    if (combo >= 3) popup('COMBO x' + combo, 'combo');
+    const spawnSet = new Set(spawn.map(s => s.i));
+    bonus += expand(clear, skip, spawnSet, hint);
     spawn.forEach(s => clear.delete(s.i));
-    score += clear.size * 10 * combo + spawn.length * 20;
+    score += clear.size * 10 * combo + bonus + spawn.length * 30;
+    flashSet = clear;
+    render();
+    await sleep(140);
+    flashSet = new Set();
     clear.forEach(i => { const r = Math.floor(i / SIZE), c = i % SIZE; grid[r][c] = null; spec[r][c] = null; });
-    spawn.forEach(s => { spec[Math.floor(s.i / SIZE)][s.i % SIZE] = s.kind; });
+    spawn.forEach(s => {
+      const r = Math.floor(s.i / SIZE), c = s.i % SIZE;
+      spec[r][c] = s.kind;
+      if (s.kind === 'lightning' || s.kind === 'super') grid[r][c] = WILD;
+      burst(r, c);
+    });
     updateHud();
     render();
-    await sleep(230);
+    await sleep(120);
     applyGravity();
     render();
-    await sleep(230);
+    await sleep(220);
     swapIdx = [];
   }
   if (!hasMoves()) { createGrid(); render(); }
@@ -204,7 +361,13 @@ async function trySwap(a, b) {
   selected = null;
   render();
   await sleep(150);
-  if (!findRuns().length) {
+  const A = spec[a.r][a.c], B = spec[b.r][b.c];
+  let forced = null;
+  if ((A && B) || A === 'lightning' || B === 'lightning' || A === 'super' || B === 'super') forced = buildCombo(a, b);
+  if (forced) {
+    if (forced.convert) { render(); await sleep(380); }
+    await resolve([], forced);
+  } else if (!findRuns().length) {
     swapCells(a, b);
     render();
   } else {
