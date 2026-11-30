@@ -1,5 +1,5 @@
-:root { --bs: min(94vw, calc(100vh - 230px), 480px); --pad: 8px; }
-@supports (height: 100dvh) { :root { --bs: min(94vw, calc(100dvh - 230px), 480px); } }
+:root { --bs: min(94vw, calc(100vh - 280px), 480px); --pad: 8px; }
+@supports (height: 100dvh) { :root { --bs: min(94vw, calc(100dvh - 280px), 480px); } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
 body {
@@ -15,15 +15,19 @@ h1 {
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 0 #1a0b55) drop-shadow(0 0 12px rgba(255,120,200,.45));
 }
-#hud { display: flex; gap: 10px; width: var(--bs); margin-bottom: 8px; }
+
+/* Обновленный HUD */
+#hud { display: flex; justify-content: space-between; width: var(--bs); margin-bottom: 8px; }
+#scoreRow { display: flex; justify-content: space-between; width: var(--bs); margin-bottom: 8px; }
 .stat {
-  flex: 1; display: flex; flex-direction: column; align-items: center; padding: 6px 10px 5px;
+  display: flex; flex-direction: column; align-items: center; padding: 6px 10px 5px;
   background: linear-gradient(#2c2679, #171350); border: 1px solid rgba(125,249,255,.35); border-radius: 16px;
   box-shadow: 0 4px 0 #0a0830, inset 0 1px 0 rgba(255,255,255,.25);
 }
 .stat span { font-size: 11px; opacity: .72; }
 .stat b { font-size: 26px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
 .stat.time b { color: #7df9ff; }
+
 #bar { width: var(--bs); height: 12px; margin-bottom: 12px; border-radius: 8px; background: #0a0832; border: 1px solid rgba(125,249,255,.3); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.6); }
 #barFill { height: 100%; width: 100%; border-radius: 8px; background: linear-gradient(#b6fff0, #1fd6a0 55%, #0ea77a); transition: width 1s linear; }
 #barFill.low { background: linear-gradient(#ffb3c2, #ff3d6a 55%, #c4123a); animation: lowPulse .6s ease-in-out infinite alternate; }
@@ -62,7 +66,6 @@ h1 {
 .gem.img.sp-lightning { background-image: url(assets/specials/lightning.webp?v=7); }
 .gem.img.sp-super { background-image: url(assets/specials/super.webp?v=7); }
 
-/* усилители слегка пульсируют */
 .gem[class*="sp-"] { animation: spGlow 1.5s ease-in-out infinite alternate; }
 @keyframes spGlow { from { filter: drop-shadow(0 0 2px rgba(125,249,255,.4)); } to { filter: drop-shadow(0 0 7px rgba(125,249,255,.95)); } }
 @media (prefers-reduced-motion: reduce) { .gem[class*="sp-"], #barFill.low { animation: none; } }
