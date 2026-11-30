@@ -4,7 +4,7 @@ tg.ready(); tg.expand();
 const SIZE = 8, TYPES = 6, ROUND = 60;
 const WILD = TYPES;
 let USE_IMAGES = true;
-const ASSET_V = '12';
+const ASSET_V = '100'; // Новая версия для сброса кеша
 let imagesReady = false;
 
 const boardEl = document.getElementById('board'), overlayEl = document.getElementById('overlay'), fx = document.getElementById('fx');
@@ -15,9 +15,9 @@ let gameState = { coins: 1250, energy: 10, maxEnergy: 10 };
 
 // Языки
 const TXT = {
-  ru: { play:'Играть', again:'Играть ещё', score:'Очки', time:'Время', over:'Раунд окончен', best:'Рекорд', newBest:'Новый рекорд!', coins:'COINS', rush:'RUSH POINTS', hello:'Привет', noEnergy: 'Нет энергии!' },
-  uk: { play:'Грати', again:'Грати ще', score:'Рахунок', time:'Час', over:'Раунд завершено', best:'Рекорд', newBest:'Новий рекорд!', coins:'COINS', rush:'RUSH POINTS', hello:'Привіт', noEnergy: 'Немає енергії!' },
-  en: { play:'Play', again:'Play again', score:'Score', time:'Time', over:'Round over', best:'Best', newBest:'New best!', coins:'COINS', rush:'RUSH POINTS', hello:'Hello', noEnergy: 'No energy!' }
+  ru: { play:'Играть', again:'Играть ещё', score:'Очки', time:'Время', over:'Раунд окончен', hello:'Привет', noEnergy: 'Нет энергии!' },
+  uk: { play:'Грати', again:'Грати ще', score:'Рахунок', time:'Час', over:'Раунд завершено', hello:'Привіт', noEnergy: 'Немає енергії!' },
+  en: { play:'Play', again:'Play again', score:'Score', time:'Time', over:'Round over', hello:'Hello', noEnergy: 'No energy!' }
 };
 let lang = localStorage.getItem('mr_lang') || 'ru';
 const t = k => TXT[lang][k];
@@ -49,14 +49,27 @@ function updateWallet() {
 const idx = (r, c) => r * SIZE + c;
 const randomType = () => Math.floor(Math.random() * TYPES);
 
+// --- ОБНОВЛЕННАЯ ФУНКЦИЯ ЗАГРУЗКИ ВАШИХ JPG ---
 function preloadAssets() {
-  const files = ['gems/gem-0','gems/gem-1','gems/gem-2','gems/gem-3','gems/gem-4','gems/gem-5'];
-  const one = f => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = 'assets/' + f + '.webp?v=' + ASSET_V; });
+  const files = [
+    'gems/IMG_20261130_113035_602.jpg',
+    'gems/IMG_20261130_113039_453.jpg',
+    'gems/IMG_20261130_113043_489.jpg',
+    'gems/IMG_20261130_113048_231.jpg',
+    'gems/IMG_20261130_113052_015.jpg',
+    'gems/IMG_20261130_113054_118.jpg'
+  ];
+  const one = f => new Promise(res => { 
+    const im = new Image(); 
+    im.onload = () => res(true); 
+    im.onerror = () => res(false); 
+    im.src = 'assets/' + f + '?v=' + ASSET_V; 
+  });
   const all = Promise.all(files.map(one)).then(r => r.every(Boolean));
   return Promise.race([all, new Promise(res => setTimeout(() => res(false), 3000))]);
 }
 
-function hasMoves() { /* ... (без изменений) ... */ 
+function hasMoves() {
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
     for (const [dr, dc] of [[0, 1], [1, 0]]) {
       const r2 = r + dr, c2 = c + dc;
@@ -131,7 +144,7 @@ function render() {
   }
 }
 
-function findRuns() { /* ... (без изменений) ... */ 
+function findRuns() {
   const runs = [];
   for (let r = 0; r < SIZE; r++) {
     let c = 0;
@@ -154,7 +167,7 @@ function findRuns() { /* ... (без изменений) ... */
   return runs;
 }
 function swapRaw(r1, c1, r2, c2) { const x = grid[r1][c1]; grid[r1][c1] = grid[r2][c2]; grid[r2][c2] = x; }
-function applyGravity() { /* ... (без изменений) ... */ 
+function applyGravity() {
   for (let c = 0; c < SIZE; c++) {
     let write = SIZE - 1;
     for (let r = SIZE - 1; r >= 0; r--) {
@@ -169,7 +182,7 @@ function life(e, ms) { fx.appendChild(e); setTimeout(() => e.remove(), ms); }
 function burst(r, c) { if (fx.childElementCount > 30) return; const b = mk('burst'); place(b, r, c); life(b, 400); }
 function popup(text, cls) { const p = mk('pop ' + (cls || '')); p.textContent = text; life(p, 800); }
 
-function planSpawns(runs, swapIdx) { /* ... (без изменений) ... */ 
+function planSpawns(runs, swapIdx) {
   const spawn = [], used = new Set(), taken = new Set();
   const add = (i, kind) => { if (!taken.has(i)) { taken.add(i); spawn.push({ i, kind }); } };
   const hs = runs.filter(x => x.dir === 'h'), vs = runs.filter(x => x.dir === 'v');
@@ -264,7 +277,12 @@ createGrid(); render(); updateHud(); updateWallet();
 if (USE_IMAGES) {
   preloadAssets().then(ok => {
     imagesReady = ok;
-    if (!ok) USE_IMAGES = false;
+    if (!ok) {
+        USE_IMAGES = false;
+        console.log("Images failed to load, falling back to SVG");
+    } else {
+        console.log("Images loaded successfully!");
+    }
     render();
   });
 }
