@@ -77,19 +77,19 @@ body {
 /* SVG графика (fallback) */
 .gem svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); }
 
-/* --- НОВЫЕ ПРАВИЛА ДЛЯ КАРТИНОК (WebP) --- */
+/* --- ПОДКЛЮЧАЕМ ВАШИ КАРТИНКИ (.jpg) --- */
 .gem.img {
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
   filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5));
 }
-.gem.img.t0 { background-image: url('assets/gems/gem-0.webp'); }
-.gem.img.t1 { background-image: url('assets/gems/gem-1.webp'); }
-.gem.img.t2 { background-image: url('assets/gems/gem-2.webp'); }
-.gem.img.t3 { background-image: url('assets/gems/gem-3.webp'); }
-.gem.img.t4 { background-image: url('assets/gems/gem-4.webp'); }
-.gem.img.t5 { background-image: url('assets/gems/gem-5.webp'); }
+.gem.img.t0 { background-image: url('assets/gems/IMG_20261130_113035_602.jpg'); }
+.gem.img.t1 { background-image: url('assets/gems/IMG_20261130_113039_453.jpg'); }
+.gem.img.t2 { background-image: url('assets/gems/IMG_20261130_113043_489.jpg'); }
+.gem.img.t3 { background-image: url('assets/gems/IMG_20261130_113048_231.jpg'); }
+.gem.img.t4 { background-image: url('assets/gems/IMG_20261130_113052_015.jpg'); }
+.gem.img.t5 { background-image: url('assets/gems/IMG_20261130_113054_118.jpg'); }
 
 /* Overlay */
 #overlay { 
