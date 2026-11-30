@@ -1,10 +1,28 @@
-const tg = window.Telegram.WebApp;
+const tg = (window.Telegram && window.Telegram.WebApp) || { ready() {}, expand() {}, initDataUnsafe: {} };
 tg.ready();
 tg.expand();
 if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
 const SIZE = 8, TYPES = 6, ROUND = 60;
 const WILD = TYPES;
+// ---------- Графика: картинки (WebP) или SVG ----------
+// USE_IMAGES = false вернёт старые SVG-кристаллы. Картинки включаются после предзагрузки.
+const USE_IMAGES = true;
+const ASSET_V = '7';
+const ASSET_FILES = ['gems/gem-0', 'gems/gem-1', 'gems/gem-2', 'gems/gem-3', 'gems/gem-4', 'gems/gem-5',
+  'specials/rocket-h', 'specials/rocket-v', 'specials/bomb', 'specials/lightning', 'specials/super'];
+let imagesReady = false;
+function preloadAssets() {
+  const one = f => new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(true); im.onerror = () => res(false);
+    im.src = 'assets/' + f + '.webp?v=' + ASSET_V;
+  });
+  const all = Promise.all(ASSET_FILES.map(one)).then(r => r.every(Boolean));
+  const timeout = new Promise(res => setTimeout(() => res(false), 6000));
+  return Promise.race([all, timeout]);
+}
+
 const fx = document.getElementById('fx');
 let flashSet = new Set();
 const sleep = ms => new Promise(res => setTimeout(res, ms));
@@ -70,34 +88,54 @@ function createGrid() {
   do { buildGrid(); } while (!hasMoves());
 }
 
-function render() {
+let cellEls = null;
+function buildCells() {
+  cellEls = [];
   boardEl.innerHTML = '';
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const cell = document.createElement('div');
-      const isSel = selected && selected.r === r && selected.c === c;
-      cell.className = 'cell' + (isSel ? ' sel' : '');
+      cell.className = 'cell';
       const gem = document.createElement('div');
-      let cls = 'gem';
-      if (grid[r][c] !== null) {
-        const sp = spec[r][c];
-        if (sp) cls += ' sp-' + sp;
-        if (flashSet.has(idx(r, c))) cls += ' flash';
-        let inner;
-        if (sp === 'lightning' || sp === 'super') {
-          inner = '<use href="#' + sp + '"/>';
-        } else {
-          inner = '<use href="#gem' + grid[r][c] + '"/>';
-          if (sp === 'rocketH') inner += '<use href="#rocket"/>';
-          else if (sp === 'rocketV') inner += '<use href="#rocket" transform="rotate(-90 32 32)"/>';
-          else if (sp === 'bomb') inner += '<use href="#bomb"/>';
-        }
-        gem.innerHTML = '<svg viewBox="0 0 64 64">' + inner + '</svg>';
-      }
-      gem.className = cls;
+      gem.className = 'gem';
       cell.appendChild(gem);
       cell.addEventListener('click', () => onTap(r, c));
       boardEl.appendChild(cell);
+      cellEls.push({ cell, gem, cls: '', html: '', cellCls: 'cell' });
+    }
+  }
+}
+
+function render() {
+  if (!cellEls) buildCells();
+  const img = USE_IMAGES && imagesReady;
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const e = cellEls[idx(r, c)];
+      const isSel = selected && selected.r === r && selected.c === c;
+      const cellCls = 'cell' + (isSel ? ' sel' : '');
+      if (e.cellCls !== cellCls) { e.cell.className = cellCls; e.cellCls = cellCls; }
+      let cls = 'gem', html = '';
+      if (grid[r][c] !== null) {
+        const sp = spec[r][c];
+        if (img) cls += ' img' + (grid[r][c] < TYPES ? ' t' + grid[r][c] : '');
+        if (sp) cls += ' sp-' + sp;
+        if (flashSet.has(idx(r, c))) cls += ' flash';
+        if (!img) {
+          let inner;
+          if (sp === 'lightning' || sp === 'super') {
+            inner = '<use href="#' + sp + '"/>';
+          } else {
+            inner = '<use href="#gem' + grid[r][c] + '"/>';
+            if (sp === 'rocketH') inner += '<use href="#rocket"/>';
+            else if (sp === 'rocketV') inner += '<use href="#rocket" transform="rotate(-90 32 32)"/>';
+            else if (sp === 'bomb') inner += '<use href="#bomb"/>';
+          }
+          html = '<svg viewBox="0 0 64 64">' + inner + '</svg>';
+        }
+      }
+      if (e.html !== html) { e.gem.innerHTML = html; e.html = html; }
+      if (e.cls !== cls) { e.gem.className = cls; e.cls = cls; }
     }
   }
 }
@@ -480,3 +518,4 @@ render();
 applyTexts();
 updateHud();
 showOverlay();
+if (USE_IMAGES) preloadAssets().then(ok => { imagesReady = ok; render(); });
