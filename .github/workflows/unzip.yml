@@ -8,8 +8,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          unzip -o match-rush-assets.zip -d assets
-          rm match-rush-assets.zip
+          unzip -o match-rush-assets*.zip -d assets
+          rm match-rush-assets*.zip
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add -A
