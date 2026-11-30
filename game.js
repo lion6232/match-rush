@@ -6,19 +6,23 @@ if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 const SIZE = 8, TYPES = 6, ROUND = 60;
 const WILD = TYPES;
 // ---------- Графика: картинки (WebP) или SVG ----------
-const USE_IMAGES = true;
-const ASSET_V = '7';
+let USE_IMAGES = true; // Включаем картинки
+const ASSET_V = '8'; // Обновили версию
 const ASSET_FILES = ['gems/gem-0', 'gems/gem-1', 'gems/gem-2', 'gems/gem-3', 'gems/gem-4', 'gems/gem-5',
   'specials/rocket-h', 'specials/rocket-v', 'specials/bomb', 'specials/lightning', 'specials/super'];
 let imagesReady = false;
+
 function preloadAssets() {
   const one = f => new Promise(res => {
     const im = new Image();
-    im.onload = () => res(true); im.onerror = () => res(false);
+    im.onload = () => res(true); 
+    im.onerror = () => res(false);
     im.src = 'assets/' + f + '.webp?v=' + ASSET_V;
   });
-  const all = Promise.all(ASSET_FILES.map(one)).then(r => r.every(Boolean));
-  const timeout = new Promise(res => setTimeout(() => res(false), 6000));
+  const all = Promise.all(ASSET_FILES.map(one)).then(r => {
+    return r.every(Boolean); // Если хоть одна картинка не загрузилась, вернет false
+  });
+  const timeout = new Promise(res => setTimeout(() => res(false), 3000)); // Ждем максимум 3 секунды
   return Promise.race([all, timeout]);
 }
 
@@ -55,7 +59,7 @@ if (!TXT[lang]) {
 const t = k => TXT[lang][k];
 
 // ---------- Экономика ----------
-const DEFAULT_STATE = { coins: 1250, energy: 10, maxEnergy: 10, best: 0 };
+const DEFAULT_STATE = { coins: 0, energy: 10, maxEnergy: 10, best: 0 };
 let gameState = { ...DEFAULT_STATE };
 
 async function loadState() {
@@ -139,7 +143,7 @@ function buildCells() {
 
 function render() {
   if (!cellEls) buildCells();
-  const img = USE_IMAGES && imagesReady;
+  const img = USE_IMAGES && imagesReady; // Если картинки не загрузились, рисуем SVG
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const e = cellEls[idx(r, c)];
@@ -153,6 +157,7 @@ function render() {
         if (sp) cls += ' sp-' + sp;
         if (flashSet.has(idx(r, c))) cls += ' flash';
         if (!img) {
+          // Фоллбэк на SVG, если картинки не загрузились
           let inner;
           if (sp === 'lightning' || sp === 'super') {
             inner = '<use href="#' + sp + '"/>';
@@ -170,6 +175,8 @@ function render() {
     }
   }
 }
+
+// ... (остальной код игры: findRuns, applyGravity, resolve, trySwap, onTap и т.д. остаются без изменений) ...
 
 // ---------- Комбинации ----------
 function findRuns() {
@@ -537,18 +544,4 @@ function showOverlay() {
       '<div class="row">+' + r.score + ' ' + t('rush') + ' · +' + r.coins + ' ' + t('coins') + '</div>' +
       '<button class="btn off" disabled>' + t('adOff') + '</button>' +
       '<button class="btn" onclick="startGame()">' + t('again') + '</button>' + langRow() +
-      '<div class="note">' + t('demo') + '</div>';
-  }
-  overlayEl.className = 'show';
-}
-
-function applyTexts() {
-  document.documentElement.lang = lang;
-  document.getElementById('lblScore').textContent = t('score');
-  document.getElementById('lblTime').textContent = t('time');
-  document.getElementById('hint').textContent = t('hint');
-}
-
-function setLang(l) {
-  lang = l;
-  store('mr_l
+      '<div class="note">' + t('d
