@@ -8,13 +8,13 @@ const sleep = ms => new Promise(res => setTimeout(res, ms));
 
 // ---------- Языки ----------
 const TXT = {
-  ru: { play:'Играть', again:'Играть ещё', score:'Очки', time:'Время', hint:'Меняй соседние кристаллы местами',
+  ru: { play:'Играть', again:'Играть ещё', score:'Очки', time:'Время', hint:'Меняй соседние кристаллы местами и собирай комбинации!',
     over:'Раунд окончен', best:'Рекорд', newBest:'Новый рекорд!', coins:'COINS', rush:'RUSH POINTS',
     demo:'DEMO: награды не сохраняются', ad:'Удвоить за рекламу', adOff:'Реклама временно недоступна', hello:'Привет' },
-  uk: { play:'Грати', again:'Грати ще', score:'Рахунок', time:'Час', hint:'Міняй сусідні кристали місцями',
+  uk: { play:'Грати', again:'Грати ще', score:'Рахунок', time:'Час', hint:'Міняй сусідні кристали місцями та збирай комбінації!',
     over:'Раунд завершено', best:'Рекорд', newBest:'Новий рекорд!', coins:'COINS', rush:'RUSH POINTS',
     demo:'DEMO: нагороди не зберігаються', ad:'Подвоїти за рекламу', adOff:'Реклама тимчасово недоступна', hello:'Привіт' },
-  en: { play:'Play', again:'Play again', score:'Score', time:'Time', hint:'Swap neighboring crystals',
+  en: { play:'Play', again:'Play again', score:'Score', time:'Time', hint:'Swap neighboring crystals and make matches!',
     over:'Round over', best:'Best', newBest:'New best!', coins:'COINS', rush:'RUSH POINTS',
     demo:'DEMO: rewards are not saved', ad:'Double with an ad', adOff:'Ads temporarily unavailable', hello:'Hello' }
 };
@@ -77,8 +77,8 @@ function render() {
       const gem = document.createElement('div');
       let cls = 'gem';
       if (grid[r][c] !== null) {
-        cls += ' g' + grid[r][c];
         if (spec[r][c]) cls += ' sp-' + spec[r][c];
+        gem.innerHTML = '<svg viewBox="0 0 64 64"><use href="#gem' + grid[r][c] + '"/></svg>';
       }
       gem.className = cls;
       cell.appendChild(gem);
@@ -273,6 +273,8 @@ function finish() {
 }
 
 // ---------- Экраны ----------
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
 function langRow() {
   return '<div class="langs">' + ['ru', 'uk', 'en'].map(l =>
     '<button class="' + (l === lang ? 'on' : '') + '" onclick="setLang(\'' + l + '\')">' + l.toUpperCase() + '</button>').join('') + '</div>';
@@ -280,7 +282,7 @@ function langRow() {
 
 function showOverlay() {
   if (mode === 'menu') {
-    overlayEl.innerHTML = '<h2>MATCH RUSH</h2><div class="row">' + t('hint') + '</div>' +
+    overlayEl.innerHTML = '<h2>MATCH RUSH</h2><div class="row">' + (user ? t('hello') + ', ' + esc(user.first_name) + '!' : t('hint')) + '</div>' +
       '<button class="btn" onclick="startGame()">' + t('play') + '</button>' + langRow() +
       '<div class="note">' + t('demo') + '</div>';
   } else {
@@ -299,7 +301,7 @@ function applyTexts() {
   document.documentElement.lang = lang;
   document.getElementById('lblScore').textContent = t('score');
   document.getElementById('lblTime').textContent = t('time');
-  document.getElementById('hint').textContent = (user ? t('hello') + ', ' + user.first_name + '! ' : '') + t('hint');
+  document.getElementById('hint').textContent = t('hint');
 }
 
 function setLang(l) {
