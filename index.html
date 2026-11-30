@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>MATCH RUSH</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-family:system-ui,sans-serif;
+    color:#fff; background:linear-gradient(160deg,#0a1230,#2a0f5c); }
+  h1 { font-size:36px; margin:0; color:#7df9ff; text-shadow:0 0 14px #7df9ff; }
+  p { opacity:.8; }
+</style>
+</head>
+<body>
+  <h1>MATCH RUSH</h1>
+  <p id="hello">Загрузка…</p>
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  document.getElementById('hello').textContent =
+    u ? 'Привет, ' + u.first_name + '! (DEMO, без сервера)' : 'Открыто вне Telegram';
+</script>
+</body>
+</html>
